@@ -228,6 +228,11 @@ form .pill[disabled]{opacity:.7;cursor:progress}
 @media (max-width:374px){.nav{gap:12px}}
 /* promise fits one screen with its button */
 @media (min-width:761px){.state{padding-block:calc(var(--bar) + 20px) 28px}.state h2{font-size:clamp(76px,min(16.4vw,30svh - 76px),272px)}}
+/* clean hero */
+.hero{height:100svh}@media (min-width:761px){.hero video{object-position:50% 27%}}
+.hbot h2{font-size:clamp(44px,min(6.2vw,13svh),112px);margin-top:16px}
+.pz{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px -10px 0;opacity:.8}.pz:hover{opacity:1}
+@media (max-width:760px){.hero{height:100svh}.hbot h2{font-size:min(13vw,8.4svh)}.hbot .pz{position:absolute;right:0;bottom:0}}
 </style>
 </head>
 <body>
@@ -267,7 +272,7 @@ form .pill[disabled]{opacity:.7;cursor:progress}
  <video class="fill" id="hv" muted playsinline loop preload="auto" aria-hidden="true"></video>
  <div class="shade"></div>
  <div class="hbot"><div><p class="lab sq scr">Personal training in Wilson, NC</p><h2 class="d"><span class="ln"><span>For the athlete chasing a spot.</span></span><span class="ln"><span>For the adult starting over.</span></span></h2></div>
- <div class="side"><button type="button" class="pz" id="pz" aria-pressed="false">Pause video</button><a class="offer" href="#book"><img src="img/ty-overhead.jpg" alt=""><div class="lab"><b>Your first session, $55</b><span>Free assessment included</span></div></a></div></div>
+ <button type="button" class="pz" id="pz"></button></div>
 </section>
 
 <section class="story" id="story" aria-label="Who Ty helps">
@@ -411,11 +416,12 @@ let prAt=0;const PR=all('.state h2 .ln'),promise=()=>{prAt=performance.now();sho
 const queue=els=>{let d=0,step=0,y=null;els.map(e=>[e,Math.round(e.getBoundingClientRect().top/14)]).sort((a,b)=>a[1]-b[1]).forEach(([e,t])=>{if(y!==null&&t!==y){d+=step;step=0}y=t;show(e,Math.min(d,1)+(e.closest('.state')&&!e.matches('.scr')?(prAt?Math.max(0,1.95-(performance.now()-prAt)/1000):1.95):0));step=Math.max(step,e.classList.contains('sp')?.07*(e.children.length||1)+.05:.07)})};
 const seen=m=>new IntersectionObserver((es,o)=>{const v=es.filter(e=>e.isIntersecting).map(e=>e.target);v.forEach(e=>o.unobserve(e));queue(v)},{rootMargin:m});
 const io=seen('0px 0px -9% 0px'),ioEnd=seen('0px');
+if(small)document.querySelector('.hbot h2').innerHTML=['For the athlete','chasing a spot.','For the adult','starting over.'].map(t=>`<span class="ln go"><span>${t}</span></span>`).join('');
 const HERO=all('.hbot .scr,.hbot .ln,.hbot .pz,.hbot .offer'),QA=[...$('q').children].map(f=>[...f.children]);
 const TX=all('main .ln,main .sp,main .up,main .wp,main .scr,.nm').filter(e=>!HERO.includes(e)&&!PR.includes(e)),arm=()=>TX.forEach(e=>{if(e.closest('.q figure:not(.on)'))return;const o=e.closest('.foot')?ioEnd:io;o.unobserve(e);o.observe(e)});
 document.fonts.ready.then(arm);
 let po;const armP=()=>{po?.disconnect();po=new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();document.fonts.ready.then(promise)}},{rootMargin:'0px 0px -22% 0px'});po.observe(PR[1])};armP();
-const heroIn=()=>HERO.forEach((e,i)=>show(e,[0,.05,.19,.9,.8][i])),heroOut=()=>HERO.forEach(hide);
+const heroIn=()=>HERO.forEach((e,i)=>show(e,e.matches('.scr')?0:e.matches('.pz')?.9:.05+.12*(i-1))),heroOut=()=>HERO.forEach(hide);
 
 /* logo: centre of the opening -> full-width masthead -> small, top left */
 const CL=210,CT=385.9,CW=1500,CH=308.26,U=CW/4857.8,GX=CL+(104+622.7)*U,GW=4103*U,GY=CT+(716.3-688)*U;
@@ -428,11 +434,11 @@ const apply=()=>{
  const kc=(mob?W-48:Math.min(W*.52,940))/GW, C={k:kc,x:W/2-(GX+GW/2)*kc,y:H/2-(CT+CH/2)*kc};
  const km=(W-2*g)/GW, M={k:km,x:g-GX*km,y:b+g-GY*km};
  const dw=W<360?100:W<375?112:mob?128:180, kd=dw/GW, D={k:kd,x:g-GX*kd,y:b+(bar-688*U*kd)/2-GY*kd};
- const p=ease(Math.min(1,Math.max(0,scrollY/(H*.75))));
- R.style.setProperty('--pf',Math.max(0,1-p*2.2).toFixed(3));
+ const p=1;
+ R.style.setProperty('--pf',Math.max(0,1-st.m*2.2).toFixed(3));
  const A={k:lerp(M.k,D.k,p),x:lerp(M.x,D.x,p),y:lerp(M.y,D.y,p)}, m=st.m;
  lw.style.transform=`translate(${lerp(C.x,A.x,m)}px,${lerp(C.y,A.y,m)}px) scale(${lerp(C.k,A.k,m)})`;
- R.style.setProperty('--navy',((1-p)*(CH*km+g*.6))+'px');R.style.setProperty('--nvc',(b+CH*km+g*.6+bar/2)+'px');
+ R.style.setProperty('--navy',((1-p)*(CH*km+g*.6))+'px');R.style.setProperty('--nvc',(b+bar/2)+'px');
  document.querySelector('.hbot').classList.toggle('gone',hero.getBoundingClientRect().bottom<b+bar+document.querySelector('.hbot').offsetHeight+40);
  R.classList.toggle('past',hero.getBoundingClientRect().bottom<b+bar*.6);
 };
@@ -505,7 +511,7 @@ $('replay').onclick=run;run();
 
 /* every video plays only while on screen; one button stops them all */
 const vids=all('main video'),vis=new Set(),vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){vis.add(v);if(v!==hv||!R.classList.contains('intro'))play(v)}else{vis.delete(v);v.pause()}}),{rootMargin:'120px'});
-const pz=()=>{$('pz').textContent=still?'Play video':'Pause video'};
+const pz=()=>{$('pz').innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="'+(still?'M6 3l15 9-15 9z':'M5 3h5v18H5zM14 3h5v18h-5z')+'"/></svg>';$('pz').setAttribute('aria-label',still?'Play video':'Pause video')};
 $('pz').removeAttribute('aria-pressed');$('pz').onclick=()=>{still=!still;pz();vids.forEach(v=>still?v.pause():vis.has(v)&&play(v))};pz();vids.forEach(v=>vo.observe(v));
 
 /* chapters */
